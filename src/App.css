@@ -1,1 +1,25 @@
-/* Custom Dictionary App styles will go here */
+body {
+  background-color: #f1f5f9;
+  font-family: Arial, sans-serif;
+}
+
+.card {
+  border: none;
+  border-radius: 15px;
+}
+
+.card-body {
+  padding: 20px;
+}
+
+h1 {
+  font-weight: bold;
+}
+
+.form-control {
+  padding: 12px;
+}
+
+.btn {
+  min-width: 100px;
+}
