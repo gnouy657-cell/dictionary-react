@@ -1,12 +1,14 @@
 
 import { useState } from 'react'
+import axios from 'axios'
 import './App.css'
 
 function App() {
-
   const [word, setWord] = useState('')
-  const [searchedWord, setSearchedWord] = useState('')
-  const searchWord = (e) => {
+  const [searchedWord, setSearchedWord] = useState(null)
+  const [loading, setLoading] = useState(false)
+
+  const searchWord = async (e) => {
     e.preventDefault()
 
     if (!word.trim()) {
@@ -14,13 +16,41 @@ function App() {
       return
     }
 
-    setSearchedWord(word.trim())
-    alert(`You are searching for the word: ${word.trim()}`)
+    setLoading(true)
+    setSearchedWord(null)
+
+    try {
+      const response = await axios.get(
+        `https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word.trim())}`
+      )
+
+      const data = response.data
+
+      setSearchedWord({
+         word: data[0].word,
+
+         phonetic: data[0].phonetic ||
+           data[0].phonetics.find(p => p.text)?.text ||
+          'Phonetics not available',
+
+      definitions: data[0].meanings.flatMap(meaning =>
+        meaning.definitions.map(item => ({
+          partOfSpeech: meaning.partOfSpeech,
+          definition: item.definition
+         }))
+        )
+      })
+
+    } catch (error) {
+      alert('Word not found! Please try another word.')
+    } finally {
+      setLoading(false)
+    }
   }
 
   const clearSearch = () => {
     setWord('')
-    setSearchedWord('')
+    setSearchedWord(null)
   }
 
   return (
@@ -35,17 +65,11 @@ function App() {
       </p>
 
       <div className="row justify-content-center">
-
         <div className="col-md-7 col-lg-6">
-
           <div className="card shadow p-4">
-
             <div className="card-body text-center">
-
               <form onSubmit={searchWord}>
-
                 <div className="mb-3">
-
                   <input
                     type="text"
                     className="form-control"
@@ -53,7 +77,6 @@ function App() {
                     value={word}
                     onChange={(e) => setWord(e.target.value)}
                   />
-
                 </div>
 
                 <div className="d-flex justify-content-center gap-2">
@@ -61,8 +84,9 @@ function App() {
                   <button
                     type="submit"
                     className="btn btn-success"
+                    disabled={loading}
                   >
-                    Search
+                    {loading ? 'Searching...' : 'Search'}
                   </button>
 
                   <button
@@ -74,18 +98,27 @@ function App() {
                   </button>
                 </div>
               </form>
+    {searchedWord && (
+       <div className="alert alert-info mt-4 text-start">
 
-              {searchedWord && (
-                <div className="alert alert-info mt-4">
+         <h3 className="text-primary">
+           {searchedWord.word}
+          </h3>
 
-                  Last searched keyword:
+    <p>
+      <strong>Phonetics:</strong> {searchedWord.phonetic}
+    </p>
+    <hr />
+    <h5 className="text-success">Definitions</h5>
 
-                  <strong className="ms-2">
-                    {searchedWord}
-                  </strong>
-
-                </div>
-              )}
+    {searchedWord.definitions.map((item, index) => (
+      <div key={index} className="mb-3">
+        <strong>{item.partOfSpeech}</strong>
+        <p>{index + 1}. {item.definition}</p>
+      </div>
+    ))}
+  </div>
+)}    
             </div>
           </div>
         </div>
