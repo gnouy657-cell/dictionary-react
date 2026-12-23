@@ -2,6 +2,8 @@ import { useState } from 'react'
 import axios from 'axios'
 import './App.css'
 
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+
 function App() {
   const [word, setWord] = useState('')
   const [searchedWord, setSearchedWord] = useState(null)
@@ -22,7 +24,7 @@ function App() {
 
     try {
      const response = await axios.get(
-  'http://localhost:5000/api/define',
+  `${API_URL}/api/define`,
   {
     params: {
       word: word.trim(),
