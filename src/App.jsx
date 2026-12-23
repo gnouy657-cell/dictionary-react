@@ -20,26 +20,35 @@ function App() {
     setSearchedWord(null)
 
     try {
-      const response = await axios.get(
-        `https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word.trim())}`
-      )
+     const response = await axios.get(
+  'http://localhost:5000/api/define',
+  {
+    params: {
+      word: word.trim()
+    }
+  }
+)
 
       const data = response.data
 
-      setSearchedWord({
-         word: data[0].word,
+    setSearchedWord({
+  word: data.word,
+  phonetic: data.phonetic || 'Phonetics not available',
 
-         phonetic: data[0].phonetic ||
-           data[0].phonetics.find(p => p.text)?.text ||
-          'Phonetics not available',
+definitions: data.meanings
+  .filter((meaning, index, array) => {
+    const previousOfSameType = array
+      .slice(0, index)
+      .filter(item => item.partOfSpeech === meaning.partOfSpeech);
 
-      definitions: data[0].meanings.flatMap(meaning =>
-        meaning.definitions.map(item => ({
-          partOfSpeech: meaning.partOfSpeech,
-          definition: item.definition
-         }))
-        )
-      })
+    return previousOfSameType.length < 2;
+  })
+  .map(meaning => ({
+    partOfSpeech: meaning.partOfSpeech,
+    definition: meaning.definition,
+    example: meaning.example
+  }))
+})
 
     } catch (error) {
       alert('Word not found! Please try another word.')
@@ -112,10 +121,14 @@ function App() {
     <h5 className="text-success">Definitions</h5>
 
     {searchedWord.definitions.map((item, index) => (
-      <div key={index} className="mb-3">
-        <strong>{item.partOfSpeech}</strong>
-        <p>{index + 1}. {item.definition}</p>
-      </div>
+    <div key={index} className="mb-3">
+  <strong>{item.partOfSpeech}</strong>
+  <p>{index + 1}. {item.definition}</p>
+
+  {item.example && (
+    <p><strong>Example:</strong> {item.example}</p>
+  )}
+</div>
     ))}
   </div>
 )}    
