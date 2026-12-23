@@ -139,6 +139,24 @@ definitions: data.meanings
 )}    
             </div>
           </div>
+            <footer className="app-footer">
+      Coded with care by Brooke Thao · Open source on{' '}
+      <a
+        href="https://github.com/gnouy657-cell/dictionary-react"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        GitHub
+      </a>
+      {' '}· Hosted on{' '}
+      <a
+        href="https://dictionary-react-znu4.onrender.com"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Render
+      </a>
+    </footer>
         </div>
       </div>
     </div>
