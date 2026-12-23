@@ -1,4 +1,3 @@
-
 import { useState } from 'react'
 import axios from 'axios'
 import './App.css'
@@ -7,6 +6,7 @@ function App() {
   const [word, setWord] = useState('')
   const [searchedWord, setSearchedWord] = useState(null)
   const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
 
   const searchWord = async (e) => {
     e.preventDefault()
@@ -18,16 +18,17 @@ function App() {
 
     setLoading(true)
     setSearchedWord(null)
+    setError('')
 
     try {
      const response = await axios.get(
   'http://localhost:5000/api/define',
   {
     params: {
-      word: word.trim()
-    }
+      word: word.trim(),
+    },
   }
-)
+);
 
       const data = response.data
 
@@ -51,7 +52,7 @@ definitions: data.meanings
 })
 
     } catch (error) {
-      alert('Word not found! Please try another word.')
+      setError('Word not found! Please try another word.')
     } finally {
       setLoading(false)
     }
@@ -60,17 +61,18 @@ definitions: data.meanings
   const clearSearch = () => {
     setWord('')
     setSearchedWord(null)
+    setError('')
   }
 
   return (
     <div className="container mt-5">
 
       <h1 className="text-primary text-center mb-3">
-        My Dictionary App
+        Explore the World of Words
       </h1>
 
       <p className="lead text-center mb-4">
-        Welcome to my dictionary application!
+        Meaning & Usage
       </p>
 
       <div className="row justify-content-center">
@@ -107,6 +109,9 @@ definitions: data.meanings
                   </button>
                 </div>
               </form>
+              {error && (
+  <p className="error-message">{error}</p>
+)}
     {searchedWord && (
        <div className="alert alert-info mt-4 text-start">
 

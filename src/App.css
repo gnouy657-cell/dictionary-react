@@ -23,3 +23,9 @@ h1 {
 .btn {
   min-width: 100px;
 }
+
+.error-message {
+  color: #c0392b;
+  margin-top: 15px;
+  font-weight: 500;
+}
