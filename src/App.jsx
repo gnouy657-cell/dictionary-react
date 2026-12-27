@@ -9,6 +9,7 @@ function App() {
   const [searchedWord, setSearchedWord] = useState(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [synonyms, setSynonyms] = useState(null)
 
   const searchWord = async (e) => {
     e.preventDefault()
@@ -20,38 +21,57 @@ function App() {
 
     setLoading(true)
     setSearchedWord(null)
+    setSynonyms(null)
     setError('')
 
     try {
-     const response = await axios.get(
-  `${API_URL}/api/define`,
-  {
-    params: {
-      word: word.trim(),
-    },
-  }
-);
+      const response = await axios.get(
+        `${API_URL}/api/define`,
+        {
+          params: {
+            word: word.trim(),
+          },
+        }
+      );
 
       const data = response.data
 
-    setSearchedWord({
-  word: data.word,
-  phonetic: data.phonetic || 'Phonetics not available',
+      setSearchedWord({
+        word: data.word,
+        phonetic: data.phonetic || 'Phonetics not available',
 
-definitions: data.meanings
-  .filter((meaning, index, array) => {
-    const previousOfSameType = array
-      .slice(0, index)
-      .filter(item => item.partOfSpeech === meaning.partOfSpeech);
+        definitions: data.meanings
+          .filter((meaning, index, array) => {
+            const previousOfSameType = array
+              .slice(0, index)
+              .filter(item => item.partOfSpeech === meaning.partOfSpeech);
 
-    return previousOfSameType.length < 2;
-  })
-  .map(meaning => ({
-    partOfSpeech: meaning.partOfSpeech,
-    definition: meaning.definition,
-    example: meaning.example
-  }))
-})
+            return previousOfSameType.length < 2;
+          })
+          .map(meaning => ({
+            partOfSpeech: meaning.partOfSpeech,
+            definition: meaning.definition,
+            example: meaning.example
+          }))
+      })
+
+      // Retrieve synonyms separately
+      try {
+        const synonymResponse = await axios.get(
+          `${API_URL}/api/synonyms`,
+          {
+            params: {
+              word: word.trim()
+            }
+          }
+        );
+
+        setSynonyms(synonymResponse.data.synonyms);
+
+      } catch (synonymError) {
+        console.error('Synonym request failed:', synonymError);
+        setSynonyms(null);
+      }
 
     } catch (error) {
       setError('Word not found! Please try another word.')
@@ -63,6 +83,7 @@ definitions: data.meanings
   const clearSearch = () => {
     setWord('')
     setSearchedWord(null)
+    setSynonyms(null)
     setError('')
   }
 
@@ -81,6 +102,7 @@ definitions: data.meanings
         <div className="col-md-7 col-lg-6">
           <div className="card shadow p-4">
             <div className="card-body text-center">
+
               <form onSubmit={searchWord}>
                 <div className="mb-3">
                   <input
@@ -109,56 +131,91 @@ definitions: data.meanings
                   >
                     Clear
                   </button>
+
                 </div>
               </form>
+
               {error && (
-  <p className="error-message">{error}</p>
-)}
-    {searchedWord && (
-       <div className="alert alert-info mt-4 text-start">
+                <p className="error-message">{error}</p>
+              )}
 
-         <h3 className="text-primary">
-           {searchedWord.word}
-          </h3>
+              {searchedWord && (
+                <div className="alert alert-info mt-4 text-start">
 
-    <p>
-      <strong>Phonetics:</strong> {searchedWord.phonetic}
-    </p>
-    <hr />
-    <h5 className="text-success">Definitions</h5>
+                  <h3 className="text-primary">
+                    {searchedWord.word}
+                  </h3>
 
-    {searchedWord.definitions.map((item, index) => (
-    <div key={index} className="mb-3">
-  <strong>{item.partOfSpeech}</strong>
-  <p>{index + 1}. {item.definition}</p>
+                  <p>
+                    <strong>Phonetics:</strong> {searchedWord.phonetic}
+                  </p>
 
-  {item.example && (
-    <p><strong>Example:</strong> {item.example}</p>
-  )}
-</div>
-    ))}
-  </div>
-)}    
+                  <hr />
+
+                  <h5 className="text-success">Definitions</h5>
+
+                  {searchedWord.definitions.map((item, index) => (
+                    <div key={index} className="mb-3">
+                      <strong>{item.partOfSpeech}</strong>
+
+                      <p>
+                        {index + 1}. {item.definition}
+                      </p>
+
+                      {item.example && (
+                        <p>
+                          <strong>Example:</strong> {item.example}
+                        </p>
+                      )}
+                    </div>
+                  ))}
+
+                  <hr />
+
+                  <h5 className="text-success">Synonyms</h5>
+
+                  {synonyms && synonyms.length > 0 ? (
+                    <div className="d-flex flex-wrap gap-2">
+                      {synonyms.map((synonym, index) => (
+                        <span
+                          key={index}
+                          className="badge bg-success p-2"
+                        >
+                          {synonym}
+                        </span>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-muted">
+                      No synonyms available.
+                    </p>
+                  )}
+
+                </div>
+              )}
+
             </div>
           </div>
-            <footer className="app-footer">
-      Coded with care by Brooke Thao · Open source on{' '}
-      <a
-        href="https://github.com/gnouy657-cell/dictionary-react"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        GitHub
-      </a>
-      {' '}· Hosted on{' '}
-      <a
-        href="https://dictionary-react-znu4.onrender.com"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        Render
-      </a>
-    </footer>
+
+          <footer className="app-footer">
+            Coded with care by Brooke Thao · Open source on{' '}
+            <a
+              href="https://github.com/gnouy657-cell/dictionary-react"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              GitHub
+            </a>
+            {' '}· Hosted on{' '}
+            <a
+              href="https://dictionary-react-znu4.onrender.com"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Render
+            </a>
+          </footer>
+
         </div>
       </div>
     </div>
