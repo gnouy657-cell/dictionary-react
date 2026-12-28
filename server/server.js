@@ -34,6 +34,8 @@ app.get('/api/define', async (req, res) => {
       }
     );
 
+    console.log(JSON.stringify(response.data, null, 2));
+
     res.json(response.data);
 
   } catch (error) {

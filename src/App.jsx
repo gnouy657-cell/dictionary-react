@@ -37,25 +37,25 @@ function App() {
       const data = response.data
 
       setSearchedWord({
-        word: data.word,
-        phonetic: data.phonetic || 'Phonetics not available',
+  word: data.word,
+  phonetic: data.phonetic || 'Phonetics not available',
+  audio: data.phonetics?.find(item => item.audio)?.audio || null,
 
-        definitions: data.meanings
-          .filter((meaning, index, array) => {
-            const previousOfSameType = array
-              .slice(0, index)
-              .filter(item => item.partOfSpeech === meaning.partOfSpeech);
+  definitions: data.meanings
+    .filter((meaning, index, array) => {
+      const previousOfSameType = array
+        .slice(0, index)
+        .filter(item => item.partOfSpeech === meaning.partOfSpeech);
 
-            return previousOfSameType.length < 2;
-          })
-          .map(meaning => ({
-            partOfSpeech: meaning.partOfSpeech,
-            definition: meaning.definition,
-            example: meaning.example
-          }))
-      })
+      return previousOfSameType.length < 2;
+    })
+    .map(meaning => ({
+      partOfSpeech: meaning.partOfSpeech,
+      definition: meaning.definition,
+      example: meaning.example
+    }))
+})
 
-      // Retrieve synonyms separately
       try {
         const synonymResponse = await axios.get(
           `${API_URL}/api/synonyms`,
@@ -80,6 +80,35 @@ function App() {
     }
   }
 
+     const playAudio = () => {
+  if (!searchedWord?.word) return;
+
+  if (!('speechSynthesis' in window)) {
+    alert('Your browser does not support speech playback.');
+    return;
+  }
+
+  window.speechSynthesis.cancel();
+
+  const speech = new SpeechSynthesisUtterance(searchedWord.word);
+
+  speech.lang = 'en-US';
+  speech.rate = 0.85;
+  speech.pitch = 1;
+
+  const voices = window.speechSynthesis.getVoices();
+
+  const englishVoice = voices.find(voice =>
+    voice.lang.toLowerCase() === 'en-us'
+  );
+
+  if (englishVoice) {
+    speech.voice = englishVoice;
+  }
+
+  window.speechSynthesis.speak(speech);
+};
+ 
   const clearSearch = () => {
     setWord('')
     setSearchedWord(null)
@@ -142,9 +171,20 @@ function App() {
               {searchedWord && (
                 <div className="alert alert-info mt-4 text-start">
 
-                  <h3 className="text-primary">
-                    {searchedWord.word}
-                  </h3>
+                  <div className="d-flex align-items-center gap-2">
+  <h3 className="text-primary mb-0">
+    {searchedWord.word}
+  </h3>
+
+  <button
+    type="button"
+    className="btn btn-outline-success btn-sm"
+    onClick={playAudio}
+    title="Play pronunciation"
+  >
+    🔊
+  </button>
+</div>
 
                   <p>
                     <strong>Phonetics:</strong> {searchedWord.phonetic}
