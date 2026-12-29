@@ -136,6 +136,81 @@ app.get('/api/define', async (req, res) => {
 });
 
 console.log('About to start Express server...');
+
+// Unsplash image search route
+app.get('/api/images', async (req, res) => {
+
+  const word = req.query.word;
+
+  if (!word || !word.trim()) {
+    return res.status(400).json({
+      error: 'A search word is required.'
+    });
+  }
+
+  try {
+
+    const response = await axios.get(
+      'https://api.unsplash.com/search/photos',
+      {
+        headers: {
+          Authorization: `Client-ID ${process.env.UNSPLASH_ACCESS_KEY}`,
+          'Accept-Version': 'v1'
+        },
+
+        params: {
+          query: word.trim(),
+          per_page: 3,
+          orientation: 'landscape',
+          content_filter: 'high'
+        }
+      }
+    );
+
+    const images = response.data.results.map(photo => {
+
+      const photographerUrl = new URL(
+        photo.user.links.html
+      );
+
+      photographerUrl.searchParams.set(
+        'utm_source',
+        'your_dictionary_app'
+      );
+
+      photographerUrl.searchParams.set(
+        'utm_medium',
+        'referral'
+      );
+
+      return {
+        id: photo.id,
+        image: photo.urls.small,
+        alt: photo.alt_description || word,
+        photographer: photo.user.name,
+        photographerUrl: photographerUrl.toString(),
+        photoUrl: photo.links.html
+      };
+
+    });
+
+    res.json({ images });
+
+  } catch (error) {
+
+    console.error(
+      'Unsplash API error:',
+      error.response?.data || error.message
+    );
+
+    res.status(500).json({
+      error: 'Unable to retrieve images.'
+    });
+
+  }
+
+});
+
 app.listen(PORT, () => {
   console.log(`Dictionary server running on port ${PORT}`);
 });

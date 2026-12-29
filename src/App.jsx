@@ -11,6 +11,8 @@ function App() {
   const [error, setError] = useState('')
   const [synonyms, setSynonyms] = useState(null)
   const [relatedConcepts, setRelatedConcepts] = useState(null);
+  const [images, setImages] = useState([]);
+  const [imagesLoading, setImagesLoading] = useState(false);
 
   const searchWord = async (e) => {
     e.preventDefault()
@@ -89,6 +91,7 @@ function App() {
   console.error('Related concepts request failed:', relatedError);
   setRelatedConcepts(null);
 }
+ await searchImages(word.trim());
 
     } catch (error) {
       setError('Word not found! Please try another word.')
@@ -127,11 +130,38 @@ function App() {
 };
  
   const clearSearch = () => {
-    setWord('')
-    setSearchedWord(null)
-    setSynonyms(null)
-    setError('')
+  setWord('')
+  setSearchedWord(null)
+  setSynonyms(null)
+  setImages([]);
+  setImagesLoading(false);
+  setError('')
+}
+
+  const searchImages = async (searchTerm) => {
+  setImagesLoading(true);
+  setImages([]);
+
+  try {
+    const response = await axios.get(
+      `${API_URL}/api/images`,
+      {
+        params: {
+          word: searchTerm
+        }
+      }
+    );
+
+    setImages(response.data.images);
+
+  } catch (error) {
+    console.error('Image search failed:', error);
+    setImages([]);
+
+  } finally {
+    setImagesLoading(false);
   }
+};
 
   return (
     <div className="container mt-5">
@@ -279,6 +309,44 @@ function App() {
       <section className="image-gallery-section">
   <h5>Explore This Word</h5>
 
+  {imagesLoading ? (
+  <p>Finding images...</p>
+) : images.length > 0 ? (
+  <div className="image-gallery">
+    {images.map((photo) => (
+      <div className="image-item" key={photo.id}>
+        <img
+          src={photo.image}
+          alt={photo.alt}
+        />
+
+        <p className="image-credit">
+          Photo by{' '}
+          <a
+            href={photo.photographerUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {photo.photographer}
+          </a>
+          {' '}on{' '}
+          <a
+            href={photo.photoUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Unsplash
+          </a>
+        </p>
+      </div>
+    ))}
+  </div>
+) : (
+  <p className="text-muted">
+    No images available.
+  </p>
+)}
+
   <div className="related-concepts-section">
   <h6>Related Concepts</h6>
 
@@ -300,6 +368,29 @@ function App() {
   )}
 </div>
 </section>
+<p className="image-credit">
+
+  Photo by{' '}
+
+  <a
+    href={photo.photographerUrl}
+    target="_blank"
+    rel="noopener noreferrer"
+  >
+    {photo.photographer}
+  </a>
+
+  {' '}on{' '}
+
+  <a
+    href={photo.photoUrl}
+    target="_blank"
+    rel="noopener noreferrer"
+  >
+    Unsplash
+  </a>
+
+</p>
     </section>
 
   </div>
