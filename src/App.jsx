@@ -10,6 +10,7 @@ function App() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [synonyms, setSynonyms] = useState(null)
+  const [relatedConcepts, setRelatedConcepts] = useState(null);
 
   const searchWord = async (e) => {
     e.preventDefault()
@@ -41,19 +42,19 @@ function App() {
   phonetic: data.phonetic || 'Phonetics not available',
   audio: data.phonetics?.find(item => item.audio)?.audio || null,
 
-  definitions: data.meanings
-    .filter((meaning, index, array) => {
-      const previousOfSameType = array
-        .slice(0, index)
-        .filter(item => item.partOfSpeech === meaning.partOfSpeech);
-
-      return previousOfSameType.length < 2;
-    })
-    .map(meaning => ({
-      partOfSpeech: meaning.partOfSpeech,
-      definition: meaning.definition,
-      example: meaning.example
-    }))
+   definitions: data.meanings
+  .filter((meaning, index, array) =>
+    array.findIndex(item =>
+      item.definition.trim().toLowerCase() ===
+      meaning.definition.trim().toLowerCase()
+    ) === index
+  )
+  .slice(0, 2)
+  .map(meaning => ({
+    partOfSpeech: meaning.partOfSpeech,
+    definition: meaning.definition,
+    example: meaning.example
+  }))
 })
 
       try {
@@ -72,6 +73,22 @@ function App() {
         console.error('Synonym request failed:', synonymError);
         setSynonyms(null);
       }
+      try {
+  const relatedResponse = await axios.get(
+    `${API_URL}/api/related`,
+    {
+      params: {
+        word: word.trim()
+      }
+    }
+  );
+
+  setRelatedConcepts(relatedResponse.data.relatedConcepts);
+
+} catch (relatedError) {
+  console.error('Related concepts request failed:', relatedError);
+  setRelatedConcepts(null);
+}
 
     } catch (error) {
       setError('Word not found! Please try another word.')
@@ -119,7 +136,7 @@ function App() {
   return (
     <div className="container mt-5">
 
-      <h1 className="text-primary text-center mb-3">
+      <h1 className="text-center mb-3 main-title">
         Explore the World of Words
       </h1>
 
@@ -133,7 +150,7 @@ function App() {
             <div className="card-body text-center">
 
               <form onSubmit={searchWord}>
-                <div className="mb-3">
+                <div className="mb-4">
                   <input
                     type="text"
                     className="form-control"
@@ -155,7 +172,7 @@ function App() {
 
                   <button
                     type="button"
-                    className="btn btn-secondary"
+                    className="btn clear-button"
                     onClick={clearSearch}
                   >
                     Clear
@@ -167,73 +184,126 @@ function App() {
               {error && (
                 <p className="error-message">{error}</p>
               )}
+          
+{searchedWord && (
+  <div className="dictionary-results mt-4">
 
-              {searchedWord && (
-                <div className="alert alert-info mt-4 text-start">
+    {/* Magnifying glass content */}
+    <section
+  className={`magnifier-lens ${
+    searchedWord.definitions.length > 2 ? 'magnifier-large' : ''
+  }`} >
+      <h2 className="searched-word">
+        {searchedWord.word}
+      </h2>
 
-                  <div className="d-flex align-items-center gap-2">
-  <h3 className="text-primary mb-0">
-    {searchedWord.word}
-  </h3>
+      <p className="word-phonetics">
+        <strong>Phonetics:</strong> {searchedWord.phonetic}
+      </p>
 
-  <button
-    type="button"
-    className="btn btn-outline-success btn-sm"
-    onClick={playAudio}
-    title="Play pronunciation"
-  >
-    🔊
-  </button>
+      <div className="word-definitions">
+        <h5>Definitions</h5>
+
+        {searchedWord.definitions.map((item, index) => (
+          <div key={index} className="definition-item">
+            <strong>{item.partOfSpeech}</strong>
+            <p>
+              {index + 1}. {item.definition}
+            </p>
+          </div>
+        ))}
+      </div>
+
+    </section>
+
+    {/* Supporting word information */}
+    <section className="word-information">
+
+      <div className="pronunciation-section">
+        <button
+          type="button"
+          className="btn btn-outline-success btn-sm pronunciation-button"
+          onClick={playAudio}
+          title="Play pronunciation"
+        >
+          🔊 Pronunciation
+        </button>
+      </div>
+
+      <div className="examples-section">
+     <h5>Examples</h5>
+
+  {searchedWord.definitions.some(item => item.example) ? (
+    <div className="examples-list">
+      {searchedWord.definitions.map((item, index) => (
+        item.example && (
+          <div className="example-item" key={index}>
+            <span className="example-number">
+              {String(index + 1).padStart(2, '0')}
+            </span>
+
+            <p>{item.example}</p>
+          </div>
+        )
+      ))}
+    </div>
+  ) : (
+    <p className="text-muted">
+      No examples available.
+    </p>
+  )}
 </div>
 
-                  <p>
-                    <strong>Phonetics:</strong> {searchedWord.phonetic}
-                  </p>
+      <div className="synonyms-section">
+        <h5>Synonyms</h5>
 
-                  <hr />
+        {synonyms && synonyms.length > 0 ? (
+          <div className="d-flex flex-wrap justify-content-center gap-2">
+            {synonyms.map((synonym, index) => (
+              <span
+                key={index}
+                className="badge bg-success p-2"
+              >
+                {synonym}
+              </span>
+            ))}
+          </div>
+        ) : (
+          <p className="text-muted">
+            No synonyms available.
+          </p>
+        )}
+      </div>
 
-                  <h5 className="text-success">Definitions</h5>
+      {/* Reserved space for future word images */}
+      <section className="image-gallery-section">
+  <h5>Explore This Word</h5>
 
-                  {searchedWord.definitions.map((item, index) => (
-                    <div key={index} className="mb-3">
-                      <strong>{item.partOfSpeech}</strong>
+  <div className="related-concepts-section">
+  <h6>Related Concepts</h6>
 
-                      <p>
-                        {index + 1}. {item.definition}
-                      </p>
+  {relatedConcepts && relatedConcepts.length > 0 ? (
+    <div className="d-flex flex-wrap justify-content-center gap-2">
+      {relatedConcepts.map((concept, index) => (
+        <span
+          key={index}
+          className="badge bg-success p-2"
+        >
+          {concept}
+        </span>
+      ))}
+    </div>
+  ) : (
+    <p className="text-muted">
+      No related concepts available.
+    </p>
+  )}
+</div>
+</section>
+    </section>
 
-                      {item.example && (
-                        <p>
-                          <strong>Example:</strong> {item.example}
-                        </p>
-                      )}
-                    </div>
-                  ))}
-
-                  <hr />
-
-                  <h5 className="text-success">Synonyms</h5>
-
-                  {synonyms && synonyms.length > 0 ? (
-                    <div className="d-flex flex-wrap gap-2">
-                      {synonyms.map((synonym, index) => (
-                        <span
-                          key={index}
-                          className="badge bg-success p-2"
-                        >
-                          {synonym}
-                        </span>
-                      ))}
-                    </div>
-                  ) : (
-                    <p className="text-muted">
-                      No synonyms available.
-                    </p>
-                  )}
-
-                </div>
-              )}
-
+  </div>
+)}
             </div>
           </div>
 
