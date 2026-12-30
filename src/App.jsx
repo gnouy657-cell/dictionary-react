@@ -368,29 +368,6 @@ function App() {
   )}
 </div>
 </section>
-<p className="image-credit">
-
-  Photo by{' '}
-
-  <a
-    href={photo.photographerUrl}
-    target="_blank"
-    rel="noopener noreferrer"
-  >
-    {photo.photographer}
-  </a>
-
-  {' '}on{' '}
-
-  <a
-    href={photo.photoUrl}
-    target="_blank"
-    rel="noopener noreferrer"
-  >
-    Unsplash
-  </a>
-
-</p>
     </section>
 
   </div>
