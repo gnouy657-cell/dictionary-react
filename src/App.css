@@ -352,10 +352,10 @@ body,
   }
 
     .magnifier-lens::after {
-    width: 50px;
+    width: 60px;
     height: 75px;
-    top: 85%;
-    left: 80%;
+    top: 90%;
+    left: 73%;
   }
 
 }
