@@ -91,6 +91,11 @@ h1 {
   input {
    max-width: 100%;
 }
+
+.card.p-4 {
+  padding: 0 !important;
+}
+
 }
 
 html,
@@ -339,12 +344,18 @@ body,
 
 @media (max-width: 480px) {
 
-  .magnifier-lens::after {
-    width: 42px;
-    height: 115px;
+  .magnifier-lens {
+    width: 100%;
+    max-width: 480px;
+    margin: 0 auto;
+    box-sizing: border-box;
+  }
+
+    .magnifier-lens::after {
+    width: 50px;
+    height: 75px;
     top: 85%;
-    left: 73%;
-    transform: rotate(-45deg);
+    left: 80%;
   }
 
 }
