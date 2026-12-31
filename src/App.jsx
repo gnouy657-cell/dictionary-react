@@ -178,12 +178,12 @@ function App() {
   const displayedDefinitions =
     viewMode === 'simple'
       ? searchedWord?.definitions.slice(0, 1) || []
-      : searchedWord?.definitions || []
+      : searchedWord?.definitions(0, 3) || []
 
   const displayedExamples =
     viewMode === 'simple'
       ? displayedDefinitions
-      : searchedWord?.definitions || []
+      : searchedWord?.definitions (0, 3) || []
 
   return (
     <div className="container mt-5">
