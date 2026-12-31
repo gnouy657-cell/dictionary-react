@@ -3,6 +3,20 @@ body {
   font-family: Arial, sans-serif;
 }
 
+html,
+body,
+#root {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 .card {
   border: none;
   border-radius: 15px;
@@ -14,6 +28,7 @@ body {
 
 .main-title {
   color: #258877;
+  font-weight: bold;
 }
 
 h1 {
@@ -22,6 +37,14 @@ h1 {
 
 .form-control {
   padding: 12px;
+  border: 1px solid #258877;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.12);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.form-control:focus {
+  border-color: #1d6f63;
+  box-shadow: 0 0 0 0.2rem rgba(29, 111, 99, 0.18);
 }
 
 .btn {
@@ -52,88 +75,29 @@ h1 {
   font-weight: 500;
 }
 
-.app-footer {
-  text-align: center;
-  margin: 50px auto 25px;
-  font-size: 14px;
-  color: #6c757d;
-}
-
-@media (max-width: 576px) {
-  .container {
-    padding-left: 15px;
-    padding-right: 15px;
-  }
-
-  h1 {
-   font-size: 1.5rem;
-   line-height: 1.3;
-   overflow-wrap: break-word;
-   text-align: center;
-  }
-
-  .card-body {
-    padding: 15px;
-  }
-
-  .app-footer {
-    margin-top: 40px;
-    padding: 0 15px;
-    font-size: 12px;
-    line-height: 1.8;
-  }
-
-  .card {
-  width: 100%;
-}
-
-  img,
-  input {
-   max-width: 100%;
-}
-
-.card.p-4 {
-  padding: 0 !important;
-}
-
-}
-
-html,
-body,
-#root {
-  width: 100%;
-  max-width: 100%;
-  box-sizing: border-box;
-}
-
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-
 .dictionary-results {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 40px;
+  gap: 30px;
+  width: 100%;
 }
 
 .magnifier-lens {
   width: 100%;
-  max-width: 480px;
-  min-height: 0px;
-  height: auto;
-  padding: 65px 55px;
-  border: 12px solid #258877;
+  max-width: 400px;
+  aspect-ratio: 1 / 1;
+  padding: 35px 38px;
+  border: 9px solid #258877;
   border-radius: 50%;
   background: linear-gradient(
-  135deg,
-  #ffffff 0%,
-  #fffdf5 35%,
-  #f5f8f2 70%,
-  #ffffff 100%
+    135deg,
+    #ffffff 0%,
+    #fffdf5 35%,
+    #f5f8f2 70%,
+    #ffffff 100%
   );
+
   box-shadow:
   0 8px 20px rgba(0, 0, 0, 0.12),
   inset 0 0 25px rgba(255, 255, 255, 0.9),
@@ -141,7 +105,10 @@ body,
   text-align: center;
   position: relative;
   isolation: isolate;
-  aspect-ratio: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
 }
 
 .magnifier-lens::before {
@@ -164,6 +131,20 @@ body,
   z-index: 0;
 }
 
+.magnifier-lens::after {
+  content: "";
+  position: absolute;
+  width: 48px;
+  height: 125px;
+  background: #258877;
+  top: 85%;
+  left: 79%;
+  border-radius: 0 0 16px 16px;
+  transform: rotate(-45deg);
+  transform-origin: top center;
+  z-index: -1;
+}
+
 .magnifier-lens > * {
   position: relative;
   z-index: 1;
@@ -171,90 +152,109 @@ body,
 
 .searched-word {
   color: #258877;
-  font-size: 2rem;
+  font-size: 1.8rem;
   font-weight: bold;
-  margin-bottom: 15px;
+  margin-bottom: 12px;
 }
 
 .word-phonetics {
   color: #6c757d;
-  margin-bottom: 25px;
+  margin-bottom: 18px;
+  font-size: 0.9rem;
 }
 
 .word-definitions h5 {
   color: #258877;
-  margin-bottom: 20px;
+  margin-bottom: 15px;
 }
 
 .definition-item {
-  margin-bottom: 18px;
+  margin-bottom: 12px;
+  font-size: 0.9rem;
 }
 
 .definition-item p {
-  margin-top: 6px;
+  margin-top: 5px;
+  margin-bottom: 0;
+  line-height: 1.4;
 }
 
-.magnifier-large {
-  width: 100%;
-  max-width: 560px;
-  height: auto;
-  min-height: 0;
-  padding: 15px 45px 45px;
-  border-radius: 50%;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
-}
-/* Integrated magnifying glass handle */
-.magnifier-lens::after {
-  content: "";
-  position: absolute;
-  width: 60px;
-  height: 165px;
-  background: #258877;
-  top: 86%;
-  left: 79%;
-  border-radius: 0 0 18px 18px;
-  transform: rotate(-45deg);
-  transform-origin: top center;
-  z-index: -1;
+.pronunciation-section {
+  margin-bottom: 0;
 }
 
 .pronunciation-button {
   border: 2px solid #258877;
   border-radius: 10px;
   box-shadow: 0 3px 6px rgba(0, 0, 0, 0.15);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .pronunciation-button:hover {
-  transform: translateY(-4px);
+  transform: translateY(-3px);
   box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
 }
 
-.pronunciation-section {
-  margin-bottom: 28px;
+.dictionary-tabs-section {
+  width: 100%;
+  margin-top: 0;
 }
 
-.form-control {
-  border: 1px solid #258877;
+.dictionary-tabs {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  max-width: 330px;
+  margin: 0 auto;
+  padding: 5px;
+  background-color: #edf4f1;
+  border-radius: 10px;
+}
+
+.dictionary-tab {
+  flex: 1;
+  padding: 10px 18px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #258877;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.dictionary-tab.active {
+  background-color: #258877;
+  color: white;
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.12);
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.form-control:focus {
-  border-color: #1d6f63;
-  box-shadow: 0 0 0 0.2rem rgba(29, 111, 99, 0.18);
+.dictionary-tab:not(.active):hover {
+  background-color: #dcebe5;
+}
+
+.view-description {
+  color: #6c757d;
+  font-size: 0.85rem;
+  margin-top: 10px;
+  margin-bottom: 0;
+}
+
+.examples-section {
+  width: 100%;
+  margin-bottom: 0;
 }
 
 .examples-section h5 {
   color: #258877;
   font-weight: 600;
   margin-bottom: 20px;
-}
-
-.examples-section {
-  margin-bottom: 30px;
 }
 
 .examples-list {
@@ -288,20 +288,50 @@ body,
   color: #495057;
 }
 
-.synonyms-section h5 {
+.word-relationships-section {
+  width: 100%;
+  margin-top: 0;
+}
+
+.word-relationships-section > h5 {
   color: #258877;
   font-weight: 600;
-  margin-bottom: 16px;
+  margin-bottom: 22px;
 }
 
-.synonyms-section .badge {
-  font-size: 0.9rem;
+.relationship-group {
+  margin-bottom: 22px;
+}
+
+.relationship-group h6 {
+  color: #258877;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.relationship-tags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.relationship-tags .badge {
+  font-size: 0.85rem;
   font-weight: 500;
-  padding: 9px 14px !important;
+  padding: 9px 13px !important;
+  border-radius: 6px;
 }
 
-.synonyms-section {
-  margin-bottom: 32px;
+.image-gallery-section {
+  width: 100%;
+  margin-top: 0;
+}
+
+.image-gallery-section h5 {
+  color: #258877;
+  font-weight: 600;
+  margin-bottom: 18px;
 }
 
 .image-gallery {
@@ -309,7 +339,7 @@ body,
   grid-template-columns: repeat(3, 1fr);
   gap: 15px;
   width: 100%;
-  margin-top: 20px;
+  margin-top: 15px;
 }
 
 .image-item {
@@ -319,7 +349,7 @@ body,
 
 .image-item img {
   width: 100%;
-  height: 180px;
+  height: 170px;
   object-fit: cover;
   border-radius: 10px;
   display: block;
@@ -327,35 +357,179 @@ body,
 
 .image-credit {
   font-size: 11px;
+  line-height: 1.5;
   margin-top: 8px;
+  overflow-wrap: anywhere;
 }
 
 @media (max-width: 768px) {
   .image-gallery {
     grid-template-columns: repeat(2, 1fr);
   }
+
+  .magnifier-lens {
+    max-width: 360px;
+  }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 576px) {
+  .container {
+    padding-left: 15px;
+    padding-right: 15px;
+  }
+
+  h1 {
+    font-size: 1.5rem;
+    line-height: 1.3;
+    overflow-wrap: break-word;
+    text-align: center;
+  }
+
+  .card-body {
+    padding: 15px;
+  }
+
+  .card.p-4 {
+    padding: 0 !important;
+  }
+
+  .card {
+    width: 100%;
+  }
+
+  .magnifier-lens {
+    max-width: 330px;
+    padding: 25px 24px;
+    border-width: 8px;
+  }
+
+  .magnifier-lens::after {
+    width: 38px;
+    height: 95px;
+    top: 85%;
+    left: 78%;
+  }
+
+  .searched-word {
+    font-size: 1.5rem;
+    margin-bottom: 8px;
+  }
+
+  .word-phonetics {
+    font-size: 0.8rem;
+    margin-bottom: 12px;
+  }
+
+  .word-definitions h5 {
+    margin-bottom: 10px;
+  }
+
+  .definition-item {
+    font-size: 0.8rem;
+    margin-bottom: 8px;
+  }
+
+  .dictionary-results {
+    gap: 25px;
+  }
+
+  .image-gallery {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .image-item img {
+    height: 140px;
+  }
+
+  .image-credit {
+    font-size: 10px;
+  }
+
+  .dictionary-tab {
+    padding: 9px 12px;
+  }
+}
+
+@media (max-width: 380px) {
+  .magnifier-lens {
+    max-width: 290px;
+    padding: 20px;
+  }
+
+  .magnifier-lens::after {
+    width: 34px;
+    height: 80px;
+  }
+
+  .searched-word {
+    font-size: 1.35rem;
+  }
+
+  .definition-item {
+    font-size: 0.75rem;
+  }
+
   .image-gallery {
     grid-template-columns: 1fr;
   }
+
+  .image-item img {
+    height: 180px;
+  }
 }
 
-@media (max-width: 480px) {
+.app-footer {
+  text-align: center;
+  margin: 40px auto 25px;
+  width: 100%;
+  font-size: 14px;
+  color: #6c757d;
+  line-height: 1.8;
+}
 
-  .magnifier-lens {
-    width: 100%;
-    max-width: 480px;
-    margin: 0 auto;
-    box-sizing: border-box;
+.magnifier-lens.magnifier-advanced {
+  width: 100%;
+  max-width: 500px;
+  aspect-ratio: 1 / 1;
+  height: auto;
+  min-height: 0;
+  padding: 55px 60px;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.magnifier-advanced .word-definitions {
+  width: 100%;
+  padding: 0 5px;
+}
+
+.magnifier-advanced .definition-item {
+  margin-bottom: 12px;
+  line-height: 1.4;
+}
+
+.magnifier-advanced::after {
+  width: 48px;
+  height: 125px;
+  top: 87%;
+  left: 79%;
+  transform: rotate(-45deg);
+  transform-origin: top center;
+  z-index: -1;
+}
+
+@media (max-width: 576px) {
+  .magnifier-lens.magnifier-advanced {
+    max-width: 400px;
+    padding: 40px 35px;
   }
 
-    .magnifier-lens::after {
-    width: 60px;
-    height: 77px;
-    top: 90%;
-    left: 73%;
+  .magnifier-advanced::after {
+    width: 38px;
+    height: 95px;
   }
-
 }
