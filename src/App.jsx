@@ -175,15 +175,19 @@ function App() {
     }
   }
 
-  const displayedDefinitions =
-    viewMode === 'simple'
-      ? searchedWord?.definitions.slice(0, 1) || []
-      : searchedWord?.definitions(0, 3) || []
+  const definitions = Array.isArray(searchedWord?.definitions)
+  ? searchedWord.definitions
+  : [];
 
-  const displayedExamples =
-    viewMode === 'simple'
-      ? displayedDefinitions
-      : searchedWord?.definitions (0, 3) || []
+const displayedDefinitions =
+  viewMode === 'simple'
+    ? definitions.slice(0, 1)
+    : definitions.slice(0, 3);
+
+const displayedExamples =
+  viewMode === 'simple'
+    ? displayedDefinitions
+    : definitions.slice(0, 3);
 
   return (
     <div className="container mt-5">
