@@ -220,7 +220,14 @@ const displayedExamples =
                     className="btn btn-success"
                     disabled={loading}
                   >
-                    {loading ? 'Searching...' : 'Search'}
+                    {loading && (
+                      <span
+                        className="spinner-border spinner-border-sm me-2"
+                        role="status"
+                        aria-hidden="true"
+                        ></span>
+                      )}
+                  {loading ? 'Waking up our word library...' : 'Search'}
                   </button>
 
                   <button
